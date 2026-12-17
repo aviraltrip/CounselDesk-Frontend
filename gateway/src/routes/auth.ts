@@ -29,16 +29,17 @@ const adminLoginSchema = z.object({
 
 function setSessionCookies(res: Response, sid: string, csrfToken: string): void {
   const isProd = config.NODE_ENV === 'production';
+  const sameSite = isProd ? ('none' as const) : ('lax' as const);
   res.cookie(SESSION_COOKIE_NAME, sid, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite,
     secure: isProd,
     path: '/',
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
   res.cookie(CSRF_COOKIE_NAME, csrfToken, {
     httpOnly: false,
-    sameSite: 'lax',
+    sameSite,
     secure: isProd,
     path: '/',
     maxAge: 7 * 24 * 60 * 60 * 1000,
