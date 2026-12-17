@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: counseldesk-e4-gateway
+    runtime: docker
+    rootDir: gateway
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: E1_BASE_URL
+        value: https://counseldesk-backend.onrender.com
+      - key: E3_BASE_URL
+        value: https://dsa-engine.onrender.com
+      - key: E2_MODE
+        value: live
+      - key: E2_BASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: INTERNAL_API_TOKEN
+        sync: false
