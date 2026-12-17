@@ -4,6 +4,7 @@ build/
 .env
 .env.local
 .env.*.local
+.sessions.json
 coverage/
 playwright-report/
 test-results/

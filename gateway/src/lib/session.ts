@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { config } from '../config.js';
 import { fetchUpstream } from '../lib/http.js';
 
@@ -36,6 +38,57 @@ export interface LoginUpstreamResponse {
 const sessions = new Map<string, SessionRecord>();
 const inflightRefreshes = new Map<string, Promise<SessionRecord | null>>();
 
+function storePath(): string | null {
+  if (config.SESSION_STORE_PATH) return config.SESSION_STORE_PATH;
+  if (config.NODE_ENV === 'test') return null;
+  return path.resolve(process.cwd(), '.sessions.json');
+}
+
+function loadFromDisk(): void {
+  const file = storePath();
+  if (!file || !fs.existsSync(file)) return;
+  try {
+    const raw = JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, SessionRecord>;
+    const now = Date.now();
+    for (const [sid, rec] of Object.entries(raw)) {
+      const exp = Date.parse(rec.refreshExpiresAt);
+      if (Number.isNaN(exp) || exp > now) {
+        sessions.set(sid, rec);
+      }
+    }
+  } catch {
+    // Ignore corrupt cache file on boot
+  }
+}
+
+function persistToDisk(): void {
+  const file = storePath();
+  if (!file) return;
+  try {
+    fs.writeFileSync(file, JSON.stringify(Object.fromEntries(sessions.entries())), 'utf8');
+  } catch {
+    // Non-fatal in read-only environments
+  }
+}
+
+loadFromDisk();
+
+export function reloadSessionsFromDisk(customPath?: string): void {
+  sessions.clear();
+  if (customPath) {
+    try {
+      const raw = JSON.parse(fs.readFileSync(customPath, 'utf8')) as Record<string, SessionRecord>;
+      for (const [sid, rec] of Object.entries(raw)) {
+        sessions.set(sid, rec);
+      }
+    } catch {
+      // Ignore
+    }
+    return;
+  }
+  loadFromDisk();
+}
+
 export function createSession(payload: LoginUpstreamResponse): SessionRecord {
   const sid = crypto.randomBytes(32).toString('hex');
   const csrfToken = crypto.randomBytes(24).toString('hex');
@@ -49,6 +102,7 @@ export function createSession(payload: LoginUpstreamResponse): SessionRecord {
     account: payload.account,
   };
   sessions.set(sid, record);
+  persistToDisk();
   return record;
 }
 
@@ -61,11 +115,13 @@ export function deleteSession(sid: string | undefined): void {
   if (!sid) return;
   sessions.delete(sid);
   inflightRefreshes.delete(sid);
+  persistToDisk();
 }
 
 export function clearAllSessions(): void {
   sessions.clear();
   inflightRefreshes.clear();
+  persistToDisk();
 }
 
 export async function refreshSessionSingleFlight(
@@ -100,9 +156,11 @@ export async function refreshSessionSingleFlight(
         account: refreshed.account ?? current.account,
       };
       sessions.set(sid, updated);
+      persistToDisk();
       return updated;
     } catch {
       sessions.delete(sid);
+      persistToDisk();
       return null;
     } finally {
       inflightRefreshes.delete(sid);

@@ -11,6 +11,7 @@ const envSchema = z.object({
   E3_BASE_URL: z.string().url().default('https://dsa-engine.onrender.com'),
   INTERNAL_API_TOKEN: z.string().default('dev-internal-token'),
   E2_MODE: z.enum(['live', 'fake']).default('live'),
+  SESSION_STORE_PATH: z.string().optional(),
 });
 
 export type GatewayConfig = z.infer<typeof envSchema>;
