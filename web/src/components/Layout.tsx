@@ -25,13 +25,106 @@ const ADMIN_TABS = [
   { to: '/admin/audit', label: 'Reconcile & Audit' },
 ];
 
+const HeaderAuthActions: React.FC<{
+  account: Account | null;
+  onLogout: () => void;
+  mobileOpen: boolean;
+  onToggleMobile: () => void;
+}> = ({ account, onLogout, mobileOpen, onToggleMobile }) => {
+  const isAdmin = account?.role === 'SUPER_ADMIN' || account?.role === 'COUNSELLING_ADMIN';
+  return (
+    <div className="flex items-center gap-2.5">
+      {account ? (
+        <>
+          <Link
+            to={isAdmin ? '/admin' : '/candidate'}
+            className="rounded-[6px] border border-ink/25 bg-paper px-3.5 py-2 text-[13px] font-semibold text-ink hover:bg-mist-50"
+          >
+            {isAdmin ? 'Admin console' : 'My counselling'}
+          </Link>
+          <button
+            type="button"
+            onClick={onLogout}
+            className="rounded-[6px] bg-ink px-3.5 py-2 text-[13px] font-semibold text-canvas hover:bg-ink-2"
+          >
+            Sign out
+          </button>
+        </>
+      ) : (
+        <Link
+          to="/login"
+          className="rounded-[6px] bg-ink px-4 py-2 text-[13px] font-semibold text-canvas hover:bg-ink-2"
+        >
+          Candidate login
+        </Link>
+      )}
+
+      <button
+        type="button"
+        aria-label="Toggle navigation menu"
+        onClick={onToggleMobile}
+        className="rounded-[6px] border border-ink/20 bg-paper p-2 text-ink md:hidden"
+      >
+        {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+      </button>
+    </div>
+  );
+};
+
+const PortalSubheader: React.FC<{
+  account: Account;
+  portal: 'student' | 'admin';
+  tabs: Array<{ to: string; label: string; end?: boolean }>;
+}> = ({ account, portal, tabs }) => (
+  <section className="border-b border-ink/15 bg-pear">
+    <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-4">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-pear-ink">
+            {portal === 'admin' ? 'COUNSELLING ADMIN' : 'CANDIDATE'}
+          </p>
+          <h2 className="mt-0.5 text-xl font-bold text-ink">
+            {account.name ?? account.email ?? 'Signed in user'}
+          </h2>
+          {account.studentCode && (
+            <p className="font-mono text-xs text-pear-ink">{account.studentCode}</p>
+          )}
+        </div>
+        {account.academicYear && (
+          <span className="rounded-[4px] border border-ink/15 bg-paper/70 px-2.5 py-1 font-mono text-xs font-semibold text-ink">
+            AY {account.academicYear}
+          </span>
+        )}
+      </div>
+
+      <nav aria-label="Portal sections" className="-mb-px flex gap-1 overflow-x-auto">
+        {tabs.map((tab) => (
+          <NavLink
+            key={tab.to}
+            to={tab.to}
+            end={tab.end}
+            className={({ isActive }) =>
+              `whitespace-nowrap rounded-t-[6px] border border-b-0 px-3.5 py-2 text-[13px] font-semibold transition-colors ${
+                isActive
+                  ? 'border-ink/15 bg-canvas text-ink'
+                  : 'border-transparent text-pear-ink hover:bg-pear-50/70'
+              }`
+            }
+          >
+            {tab.label}
+          </NavLink>
+        ))}
+      </nav>
+    </div>
+  </section>
+);
+
 export const AppLayout: React.FC<{
   account: Account | null;
   onLogout: () => void;
   portal?: 'public' | 'student' | 'admin';
 }> = ({ account, onLogout, portal = 'public' }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const isAdmin = account?.role === 'SUPER_ADMIN' || account?.role === 'COUNSELLING_ADMIN';
   const tabs = portal === 'student' ? STUDENT_TABS : portal === 'admin' ? ADMIN_TABS : null;
 
   return (
@@ -78,41 +171,12 @@ export const AppLayout: React.FC<{
             </nav>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            {account ? (
-              <>
-                <Link
-                  to={isAdmin ? '/admin' : '/candidate'}
-                  className="rounded-[6px] border border-ink/25 bg-paper px-3.5 py-2 text-[13px] font-semibold text-ink hover:bg-mist-50"
-                >
-                  {isAdmin ? 'Admin console' : 'My counselling'}
-                </Link>
-                <button
-                  type="button"
-                  onClick={onLogout}
-                  className="rounded-[6px] bg-ink px-3.5 py-2 text-[13px] font-semibold text-canvas hover:bg-ink-2"
-                >
-                  Sign out
-                </button>
-              </>
-            ) : (
-              <Link
-                to="/login"
-                className="rounded-[6px] bg-ink px-4 py-2 text-[13px] font-semibold text-canvas hover:bg-ink-2"
-              >
-                Candidate login
-              </Link>
-            )}
-
-            <button
-              type="button"
-              aria-label="Toggle navigation menu"
-              onClick={() => setMobileOpen((v) => !v)}
-              className="rounded-[6px] border border-ink/20 bg-paper p-2 text-ink md:hidden"
-            >
-              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
-          </div>
+          <HeaderAuthActions
+            account={account}
+            onLogout={onLogout}
+            mobileOpen={mobileOpen}
+            onToggleMobile={() => setMobileOpen((v) => !v)}
+          />
         </div>
 
         {mobileOpen && (
@@ -138,48 +202,8 @@ export const AppLayout: React.FC<{
         )}
       </header>
 
-      {tabs && account && (
-        <section className="border-b border-ink/15 bg-pear">
-          <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6">
-            <div className="flex flex-wrap items-end justify-between gap-4 pb-4">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-pear-ink">
-                  {portal === 'admin' ? 'COUNSELLING ADMIN' : 'CANDIDATE'}
-                </p>
-                <h2 className="mt-0.5 text-xl font-bold text-ink">
-                  {account.name ?? account.email ?? 'Signed in user'}
-                </h2>
-                {account.studentCode && (
-                  <p className="font-mono text-xs text-pear-ink">{account.studentCode}</p>
-                )}
-              </div>
-              {account.academicYear && (
-                <span className="rounded-[4px] border border-ink/15 bg-paper/70 px-2.5 py-1 font-mono text-xs font-semibold text-ink">
-                  AY {account.academicYear}
-                </span>
-              )}
-            </div>
-
-            <nav aria-label="Portal sections" className="-mb-px flex gap-1 overflow-x-auto">
-              {tabs.map((tab) => (
-                <NavLink
-                  key={tab.to}
-                  to={tab.to}
-                  end={tab.end}
-                  className={({ isActive }) =>
-                    `whitespace-nowrap rounded-t-[6px] border border-b-0 px-3.5 py-2 text-[13px] font-semibold transition-colors ${
-                      isActive
-                        ? 'border-ink/15 bg-canvas text-ink'
-                        : 'border-transparent text-pear-ink hover:bg-pear-50/70'
-                    }`
-                  }
-                >
-                  {tab.label}
-                </NavLink>
-              ))}
-            </nav>
-          </div>
-        </section>
+      {tabs && account && portal !== 'public' && (
+        <PortalSubheader account={account} portal={portal} tabs={tabs} />
       )}
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">

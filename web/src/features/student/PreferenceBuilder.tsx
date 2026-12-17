@@ -19,7 +19,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { GripVertical, Trash2 } from 'lucide-react';
 import { ApiClientError } from '../../api/client';
-import { PreferenceChoice } from '../../api/contracts/e1';
+import { PreferenceChoice, SeatPool } from '../../api/contracts/e1';
 import { catalogueApi, studentApi } from '../../api/student';
 import { useAuth } from '../../app/AuthContext';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -77,6 +77,43 @@ const SortableRow: React.FC<{
   );
 };
 
+const PoolSelectorBar: React.FC<{
+  pools: SeatPool[];
+  selectedPool: string;
+  canEdit: boolean;
+  onSelect: (id: string) => void;
+  onAdd: () => void;
+}> = ({ pools, selectedPool, canEdit, onSelect, onAdd }) => (
+  <div className="flex flex-wrap gap-3 rounded-[8px] border border-ink/15 bg-paper p-4">
+    <select
+      aria-label="Select college and branch"
+      disabled={!canEdit}
+      value={selectedPool}
+      onChange={(e) => onSelect(e.target.value)}
+      className="flex-1 rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+    >
+      <option value="">Select a college &amp; branch…</option>
+      {pools.map((p) => {
+        const cName = typeof p.college === 'object' ? p.college.name : p.college;
+        const bName = typeof p.branch === 'object' ? p.branch.name : p.branch;
+        return (
+          <option key={p._id} value={p._id}>
+            {cName} — {bName} ({p.category})
+          </option>
+        );
+      })}
+    </select>
+    <button
+      type="button"
+      disabled={!canEdit || !selectedPool}
+      onClick={onAdd}
+      className="rounded-[6px] border border-ink/25 bg-paper px-4 py-2 text-sm font-semibold text-ink hover:bg-mist-50 disabled:opacity-40"
+    >
+      Add choice
+    </button>
+  </div>
+);
+
 export const PreferenceBuilder: React.FC = () => {
   const { account } = useAuth();
   const qc = useQueryClient();
@@ -116,9 +153,7 @@ export const PreferenceBuilder: React.FC = () => {
   const [bannerError, setBannerError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (prefsQ.data) {
-      setChoices(prefsQ.data.choices);
-    }
+    if (prefsQ.data) setChoices(prefsQ.data.choices);
   }, [prefsQ.data]);
 
   const sensors = useSensors(
@@ -178,15 +213,14 @@ export const PreferenceBuilder: React.FC = () => {
   };
 
   const addChoice = () => {
-    if (!selectedPool || !poolsQ.data) return;
-    const pool = poolsQ.data.items.find((p) => p._id === selectedPool);
+    const pool = poolsQ.data?.items.find((p) => p._id === selectedPool);
     if (!pool) return;
-    const collegeId = typeof pool.college === 'object' ? pool.college._id : pool.college;
-    const branchId = typeof pool.branch === 'object' ? pool.branch._id : pool.branch;
+    const college = typeof pool.college === 'object' ? pool.college._id : pool.college;
+    const branch = typeof pool.branch === 'object' ? pool.branch._id : pool.branch;
     const collegeName = typeof pool.college === 'object' ? pool.college.name : pool.college;
     const branchName = typeof pool.branch === 'object' ? pool.branch.name : pool.branch;
-    if (choices.some((c) => c.college === collegeId && c.branch === branchId)) return;
-    setChoices((prev) => [...prev, { college: collegeId, branch: branchId, collegeName, branchName }]);
+    if (choices.some((c) => c.college === college && c.branch === branch)) return;
+    setChoices((prev) => [...prev, { college, branch, collegeName, branchName }]);
   };
 
   if (roundsQ.isLoading || prefsQ.isLoading) return <CardSkeleton lines={5} />;
@@ -213,34 +247,13 @@ export const PreferenceBuilder: React.FC = () => {
       )}
       {bannerError && <ErrorState message={bannerError} />}
 
-      <div className="flex flex-wrap gap-3 rounded-[8px] border border-ink/15 bg-paper p-4">
-        <select
-          aria-label="Select college and branch"
-          disabled={!canEdit}
-          value={selectedPool}
-          onChange={(e) => setSelectedPool(e.target.value)}
-          className="flex-1 rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
-        >
-          <option value="">Select a college &amp; branch…</option>
-          {(poolsQ.data?.items ?? []).map((p) => {
-            const cName = typeof p.college === 'object' ? p.college.name : p.college;
-            const bName = typeof p.branch === 'object' ? p.branch.name : p.branch;
-            return (
-              <option key={p._id} value={p._id}>
-                {cName} — {bName} ({p.category})
-              </option>
-            );
-          })}
-        </select>
-        <button
-          type="button"
-          disabled={!canEdit || !selectedPool}
-          onClick={addChoice}
-          className="rounded-[6px] border border-ink/25 bg-paper px-4 py-2 text-sm font-semibold text-ink hover:bg-mist-50 disabled:opacity-40"
-        >
-          Add choice
-        </button>
-      </div>
+      <PoolSelectorBar
+        pools={poolsQ.data?.items ?? []}
+        selectedPool={selectedPool}
+        canEdit={canEdit}
+        onSelect={setSelectedPool}
+        onAdd={addChoice}
+      />
 
       {choices.length === 0 ? (
         <EmptyState
