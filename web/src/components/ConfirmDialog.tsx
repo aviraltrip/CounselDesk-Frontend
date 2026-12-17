@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 
 export const ConfirmDialog: React.FC<{
   open: boolean;
@@ -19,41 +19,54 @@ export const ConfirmDialog: React.FC<{
   onConfirm,
   onCancel,
 }) => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (!el) return;
+    if (open && !el.open) {
+      el.showModal();
+    } else if (!open && el.open) {
+      el.close();
+    }
+  }, [open]);
+
   if (!open) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
       aria-labelledby="confirm-dialog-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!busy) onCancel();
+      }}
+      className="m-auto w-full max-w-md rounded-[8px] border border-ink/15 bg-paper p-6 text-ink shadow-slip backdrop:bg-ink/40"
     >
-      <div className="w-full max-w-md rounded-[8px] border border-ink/15 bg-paper p-6 shadow-slip">
-        <h2 id="confirm-dialog-title" className="text-lg font-bold text-ink">
-          {title}
-        </h2>
-        <p className="mt-2 text-sm text-ink-2">{description}</p>
-        <div className="mt-6 flex justify-end gap-3">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onCancel}
-            className="rounded-[6px] border border-ink/25 bg-paper px-4 py-2 text-sm font-semibold text-ink hover:bg-mist-50 disabled:opacity-50"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onConfirm}
-            className={`rounded-[6px] px-4 py-2 text-sm font-semibold text-canvas disabled:opacity-50 ${
-              danger ? 'bg-bad hover:opacity-90' : 'bg-ink hover:bg-ink-2'
-            }`}
-          >
-            {busy ? 'Working…' : confirmLabel}
-          </button>
-        </div>
+      <h2 id="confirm-dialog-title" className="text-lg font-bold text-ink">
+        {title}
+      </h2>
+      <p className="mt-2 text-sm text-ink-2">{description}</p>
+      <div className="mt-6 flex justify-end gap-3">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onCancel}
+          className="rounded-[6px] border border-ink/25 bg-paper px-4 py-2 text-sm font-semibold text-ink hover:bg-mist-50 disabled:opacity-50"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onConfirm}
+          className={`rounded-[6px] px-4 py-2 text-sm font-semibold text-canvas disabled:opacity-50 ${
+            danger ? 'bg-bad hover:opacity-90' : 'bg-ink hover:bg-ink-2'
+          }`}
+        >
+          {busy ? 'Working…' : confirmLabel}
+        </button>
       </div>
-    </div>
+    </dialog>
   );
 };
