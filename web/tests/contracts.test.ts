@@ -55,8 +55,8 @@ describe('Phase 0 real sample contract checks', () => {
   it('parses live E1 health and paginated catalogue samples', () => {
     expect(readSample('e1/health_live.json')).toEqual({ status: 'ok' });
     expect(readSample('e1/health_ready.json')).toEqual({ status: 'ready' });
-    expect(paginatedSchema(collegeSchema).parse(readSample('e1/colleges.json')).items).toEqual([]);
-    expect(paginatedSchema(roundSchema).parse(readSample('e1/rounds_2026.json')).items).toEqual([]);
-    expect(paginatedSchema(seatPoolSchema).parse(readSample('e1/seat_pools_2026.json')).items).toEqual([]);
+    expect(paginatedSchema(collegeSchema).parse(readSample('e1/colleges.json')).items.length).toBeGreaterThan(0);
+    expect(paginatedSchema(roundSchema).parse(readSample('e1/rounds_2026.json')).items).toHaveLength(3);
+    expect(paginatedSchema(seatPoolSchema).parse(readSample('e1/seat_pools_2026.json')).items.length).toBeGreaterThan(0);
   });
 });

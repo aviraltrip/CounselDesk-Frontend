@@ -47,10 +47,11 @@ interface E1Paginated<T> {
 
 interface E1SeatPoolDoc {
   _id: string;
-  college?: { code?: string; _id?: string } | string;
-  branch?: { code?: string; _id?: string } | string;
+  college?: { code?: string; collegeCode?: string; _id?: string } | string;
+  branch?: { code?: string; programCode?: string; _id?: string } | string;
   category: string;
   totalSeats: number;
+  availableSeats?: number;
   heldSeats?: number;
   occupiedSeats?: number;
 }
@@ -83,8 +84,14 @@ export async function buildRoundSnapshot(opts: {
 
   const poolIdToSeatMatrixId: Record<string, string> = {};
   const seatPools: E3SeatPool[] = (poolsPage.items ?? []).map((p) => {
-    const collegeCode = typeof p.college === 'object' ? (p.college?.code ?? String(p.college?._id ?? '')) : String(p.college ?? '');
-    const branchCode = typeof p.branch === 'object' ? (p.branch?.code ?? String(p.branch?._id ?? '')) : String(p.branch ?? '');
+    const collegeCode =
+      typeof p.college === 'object'
+        ? (p.college?.collegeCode ?? p.college?.code ?? String(p.college?._id ?? ''))
+        : String(p.college ?? '');
+    const branchCode =
+      typeof p.branch === 'object'
+        ? (p.branch?.programCode ?? p.branch?.code ?? String(p.branch?._id ?? ''))
+        : String(p.branch ?? '');
     const poolId = `${collegeCode}:${branchCode}:${p.category}`;
     poolIdToSeatMatrixId[poolId] = p._id;
     const held = (p.heldSeats ?? 0) + (p.occupiedSeats ?? 0);
@@ -94,7 +101,7 @@ export async function buildRoundSnapshot(opts: {
       collegeCode,
       branchCode,
       category: p.category,
-      availableSeats: Math.max(0, p.totalSeats - held),
+      availableSeats: p.availableSeats ?? Math.max(0, p.totalSeats - held),
     };
   });
 

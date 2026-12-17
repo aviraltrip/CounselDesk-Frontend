@@ -48,6 +48,7 @@ export type Round = z.infer<typeof roundSchema>;
 export const collegeSchema = z.object({
   _id: z.string(),
   code: z.string().optional(),
+  collegeCode: z.string().optional(),
   name: z.string(),
   type: z.string().optional(),
   location: z.string().optional(),
@@ -57,6 +58,7 @@ export type College = z.infer<typeof collegeSchema>;
 export const branchSchema = z.object({
   _id: z.string(),
   code: z.string().optional(),
+  programCode: z.string().optional(),
   name: z.string(),
   college: z.string().optional(),
 });
@@ -69,6 +71,7 @@ export const seatPoolSchema = z.object({
   branch: z.union([z.string(), branchSchema]),
   category: z.string(),
   totalSeats: z.number(),
+  availableSeats: z.number().optional(),
   heldSeats: z.number().optional(),
   occupiedSeats: z.number().optional(),
 });
@@ -113,10 +116,17 @@ export const auditEventSchema = z.object({
 export type AuditEvent = z.infer<typeof auditEventSchema>;
 
 export const reconciliationSchema = z.object({
-  academicYear: z.number(),
-  healthy: z.boolean().optional(),
-  capacityMismatches: z.array(z.record(z.unknown())).default([]),
-  missingPools: z.array(z.record(z.unknown())).default([]),
-  holdingMismatches: z.array(z.record(z.unknown())).default([]),
+  consistent: z.boolean().optional(),
+  capacities: z
+    .array(
+      z.object({
+        pool: z.string(),
+        total: z.number(),
+        available: z.number(),
+        held: z.number(),
+      }),
+    )
+    .default([]),
+  issues: z.array(z.unknown()).default([]),
 });
 export type ReconciliationReport = z.infer<typeof reconciliationSchema>;

@@ -43,9 +43,9 @@ export const CollegeDetailPage: React.FC = () => {
         </Link>
         <div className="mt-3 rounded-[8px] border border-ink/15 bg-paper p-6">
           <div className="flex flex-wrap items-center gap-3">
-            {c.code && (
+            {(c.collegeCode ?? c.code) && (
               <span className="rounded-[4px] bg-cornflower-50 px-2 py-0.5 font-mono text-xs font-bold text-cornflower-ink">
-                {c.code}
+                {c.collegeCode ?? c.code}
               </span>
             )}
             <h1 className="text-2xl font-bold text-ink">{c.name}</h1>
@@ -64,7 +64,7 @@ export const CollegeDetailPage: React.FC = () => {
           data={branchesQ.data?.items ?? []}
           emptyTitle="No branches listed"
           columns={[
-            { header: 'Code', cell: ({ row }) => <span className="font-mono text-xs">{row.original.code ?? '—'}</span> },
+            { header: 'Code', cell: ({ row }) => <span className="font-mono text-xs">{row.original.programCode ?? row.original.code ?? '—'}</span> },
             { header: 'Branch', accessorKey: 'name' },
           ]}
         />

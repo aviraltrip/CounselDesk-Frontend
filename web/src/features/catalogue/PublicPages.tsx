@@ -128,7 +128,7 @@ export const CollegesPage: React.FC = () => {
         onPageChange={setPage}
         emptyTitle="No colleges found"
         columns={[
-          { header: 'Code', cell: ({ row }) => <span className="font-mono text-xs">{row.original.code ?? '—'}</span> },
+          { header: 'Code', cell: ({ row }) => <span className="font-mono text-xs">{row.original.collegeCode ?? row.original.code ?? '—'}</span> },
           {
             header: 'Institution',
             cell: ({ row }) => (

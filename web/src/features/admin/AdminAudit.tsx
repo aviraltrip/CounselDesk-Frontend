@@ -42,16 +42,16 @@ export const AdminAudit: React.FC = () => {
         {reconQ.data && (
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-[6px] bg-canvas p-3">
-              <p className="text-xs text-ink-3">Capacity Mismatches</p>
-              <p className="text-xl font-bold tabular-nums">{reconQ.data.capacityMismatches.length}</p>
+              <p className="text-xs text-ink-3">Consistent</p>
+              <p className="text-xl font-bold">{reconQ.data.consistent ? 'Yes' : 'No'}</p>
             </div>
             <div className="rounded-[6px] bg-canvas p-3">
-              <p className="text-xs text-ink-3">Missing Pools</p>
-              <p className="text-xl font-bold tabular-nums">{reconQ.data.missingPools.length}</p>
+              <p className="text-xs text-ink-3">Checked Pools</p>
+              <p className="text-xl font-bold tabular-nums">{reconQ.data.capacities.length}</p>
             </div>
             <div className="rounded-[6px] bg-canvas p-3">
-              <p className="text-xs text-ink-3">Holding Mismatches</p>
-              <p className="text-xl font-bold tabular-nums">{reconQ.data.holdingMismatches.length}</p>
+              <p className="text-xs text-ink-3">Issues</p>
+              <p className="text-xl font-bold tabular-nums">{reconQ.data.issues.length}</p>
             </div>
           </div>
         )}
