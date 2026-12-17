@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
 :root {
-  /* Canvas & Surfaces */
   --color-canvas: #fbfbf8;
   --color-paper: #ffffff;
   --color-mist: #dbe3e9;
@@ -9,7 +8,6 @@
   --color-pear: #e1e5ac;
   --color-pear-50: #f2f4d9;
 
-  /* Brand & Accent */
   --color-ink: #000000;
   --color-ink-2: #3d4046;
   --color-ink-3: #5e636b;
@@ -19,7 +17,6 @@
   --color-cornflower-50: #e4eef8;
   --color-cornflower-ink: #285f8f;
 
-  /* Semantic Status */
   --color-ok: #2b7a4b;
   --color-ok-50: #e2efe6;
   --color-warn: #8f5c0a;
@@ -27,15 +24,12 @@
   --color-bad: #ad3622;
   --color-bad-50: #f6e0da;
 
-  /* Borders */
   --color-rule: #d9dbd3;
   --color-rule-strong: #a6aaa1;
 
-  /* Typography */
   --font-sans: "Public Sans Variable", "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Radii */
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
