@@ -14,6 +14,9 @@ export const AdminCatalogue: React.FC = () => {
   const [branchCollege, setBranchCollege] = useState('');
   const [branchCode, setBranchCode] = useState('');
   const [branchName, setBranchName] = useState('');
+  const [ruleName, setRuleName] = useState('');
+  const [ruleVersion, setRuleVersion] = useState(1);
+  const [ruleCategories, setRuleCategories] = useState('GEN, OBC, SC, ST');
   const [poolCollege, setPoolCollege] = useState('');
   const [poolBranch, setPoolBranch] = useState('');
   const [poolCategory, setPoolCategory] = useState('GEN');
@@ -50,6 +53,21 @@ export const AdminCatalogue: React.FC = () => {
       setErrMsg(null);
     },
     onError: (e) => setErrMsg(e instanceof Error ? e.message : 'Failed to create branch'),
+  });
+
+  const createRuleSetMut = useMutation({
+    mutationFn: () =>
+      adminApi.createRuleSet({
+        academicYear: DEFAULT_YEAR,
+        version: ruleVersion,
+        name: ruleName,
+        seatCategories: ruleCategories.split(',').map((s) => s.trim()).filter(Boolean),
+      }),
+    onSuccess: () => {
+      setRuleName('');
+      setErrMsg(null);
+    },
+    onError: (e) => setErrMsg(e instanceof Error ? e.message : 'Failed to create rule set'),
   });
 
   const upsertPoolMut = useMutation({
@@ -134,6 +152,44 @@ export const AdminCatalogue: React.FC = () => {
             className="rounded-[6px] bg-ink px-4 py-2 text-sm font-semibold text-canvas hover:bg-ink-2 disabled:opacity-50"
           >
             Create Branch
+          </button>
+        </form>
+
+        <form
+          onSubmit={(e) => { e.preventDefault(); createRuleSetMut.mutate(); }}
+          className="space-y-3 rounded-[8px] border border-ink/15 bg-paper p-5"
+        >
+          <h2 className="text-base font-bold text-ink">Create Rule Set ({DEFAULT_YEAR})</h2>
+          <div className="flex gap-3">
+            <input
+              required
+              placeholder="Rule set name"
+              value={ruleName}
+              onChange={(e) => setRuleName(e.target.value)}
+              className="flex-1 rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+            />
+            <input
+              required
+              type="number"
+              min={1}
+              value={ruleVersion}
+              onChange={(e) => setRuleVersion(Number(e.target.value))}
+              className="w-24 rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm tabular-nums"
+            />
+          </div>
+          <input
+            required
+            placeholder="Ordered seatCategories (comma-separated)"
+            value={ruleCategories}
+            onChange={(e) => setRuleCategories(e.target.value)}
+            className="w-full rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+          />
+          <button
+            type="submit"
+            disabled={createRuleSetMut.isPending}
+            className="rounded-[6px] bg-ink px-4 py-2 text-sm font-semibold text-canvas hover:bg-ink-2 disabled:opacity-50"
+          >
+            Create Rule Set
           </button>
         </form>
 
