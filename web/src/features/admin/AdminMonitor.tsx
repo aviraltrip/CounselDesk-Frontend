@@ -76,7 +76,7 @@ export const AdminMonitor: React.FC = () => {
               <span>{pct}%</span>
             </div>
             <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-mist-50">
-              <div className="h-full bg-cornflower transition-all" style={{ width: `${pct}%` }} />
+              <div className="h-full bg-cornflower transition-[width]" style={{ width: `${pct}%` }} />
             </div>
           </div>
 

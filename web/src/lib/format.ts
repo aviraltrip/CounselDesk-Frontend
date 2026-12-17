@@ -19,14 +19,16 @@ export const REASON_LABELS: Record<string, string> = {
   WITHDRAWN_WITH_HOLDING: 'Withdrawn while holding a previous seat.',
 };
 
+const DATE_FORMATTER = new Intl.DateTimeFormat('en-IN', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
+
 export function formatDateTime(iso: string | undefined): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat('en-IN', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(d);
+  return DATE_FORMATTER.format(d);
 }
 
 export function formatOutcome(code: string): string {

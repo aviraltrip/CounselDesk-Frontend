@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useCallback, useContext, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Account } from '../api/contracts/e1';
 import { authApi } from '../api/e4';
@@ -28,31 +28,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     staleTime: 60_000,
   });
 
-  const refetchSession = async () => {
+  const refetchSession = useCallback(async () => {
     await refetch();
-  };
+  }, [refetch]);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
       await authApi.logout();
     } finally {
       qc.setQueryData(['auth', 'me'], null);
       qc.clear();
     }
-  };
+  }, [qc]);
 
-  return (
-    <AuthContext.Provider
-      value={{
-        account: data ?? null,
-        isLoading,
-        refetchSession,
-        logout,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      account: data ?? null,
+      isLoading,
+      refetchSession,
+      logout,
+    }),
+    [data, isLoading, refetchSession, logout],
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export function useAuth(): AuthContextValue {

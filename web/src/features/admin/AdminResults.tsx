@@ -1,7 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { adminApi } from '../../api/admin';
 import { catalogueApi } from '../../api/student';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -9,6 +8,8 @@ import { DataTable } from '../../components/DataTable';
 import { ErrorState } from '../../components/ErrorState';
 import { StatusBadge } from '../../components/StatusBadge';
 import { formatOutcome, formatReason } from '../../lib/format';
+
+const OutcomeChart = lazy(() => import('./OutcomeChart'));
 
 const DEFAULT_YEAR = new Date().getFullYear();
 
@@ -116,16 +117,9 @@ export const AdminResults: React.FC = () => {
           <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-ink-3">
             Outcome Breakdown (Current Page)
           </h2>
-          <div className="h-44 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData}>
-                <XAxis dataKey="outcome" tick={{ fontSize: 12 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Bar dataKey="count" fill="#6aa6da" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          <Suspense fallback={<div className="h-44 animate-pulse rounded bg-mist-50" />}>
+            <OutcomeChart data={chartData} />
+          </Suspense>
         </div>
       )}
 
