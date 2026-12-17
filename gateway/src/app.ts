@@ -1,8 +1,8 @@
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
-import express, { NextFunction, Request, Response } from 'express';
-import rateLimit from 'express-rate-limit';
-import helmet from 'helmet';
+import express, { NextFunction, Request, RequestHandler, Response } from 'express';
+import { rateLimit } from 'express-rate-limit';
+import * as helmetNs from 'helmet';
 import { pinoHttp } from 'pino-http';
 import { config } from './config.js';
 import { GatewayError, errEnvelope, okEnvelope } from './lib/envelope.js';
@@ -17,7 +17,11 @@ export function createApp() {
   const allowedOrigins = config.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean);
 
   app.use(attachRequestId);
-  app.use(helmet());
+  const helmetMiddleware = (
+    (helmetNs as unknown as { default?: () => RequestHandler }).default ??
+    (helmetNs as unknown as () => RequestHandler)
+  )();
+  app.use(helmetMiddleware);
   app.use(
     cors({
       origin(origin, cb) {
