@@ -28,4 +28,9 @@ describe('UI & helper unit tests', () => {
     expect(formatOutcome('UPGRADED')).toBe('Upgraded');
     expect(formatReason('SEAT_ALLOTTED')).toContain('allotted');
   });
+
+  it('maps round lifecycle error codes', () => {
+    expect(mapErrorMessage('INVALID_TRANSITION')).toContain('transition');
+    expect(mapErrorMessage('ROUND_INCOMPLETE')).toContain('non-withdrawn');
+  });
 });
