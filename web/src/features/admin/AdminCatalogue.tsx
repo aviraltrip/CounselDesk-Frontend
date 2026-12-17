@@ -11,6 +11,9 @@ export const AdminCatalogue: React.FC = () => {
   const qc = useQueryClient();
   const [collegeName, setCollegeName] = useState('');
   const [collegeCode, setCollegeCode] = useState('');
+  const [branchCollege, setBranchCollege] = useState('');
+  const [branchCode, setBranchCode] = useState('');
+  const [branchName, setBranchName] = useState('');
   const [poolCollege, setPoolCollege] = useState('');
   const [poolBranch, setPoolBranch] = useState('');
   const [poolCategory, setPoolCategory] = useState('GEN');
@@ -36,6 +39,17 @@ export const AdminCatalogue: React.FC = () => {
       qc.invalidateQueries({ queryKey: ['catalogue', 'colleges'] });
     },
     onError: (e) => setErrMsg(e instanceof Error ? e.message : 'Failed to create college'),
+  });
+
+  const createBranchMut = useMutation({
+    mutationFn: () =>
+      adminApi.createBranch({ college: branchCollege, code: branchCode, name: branchName }),
+    onSuccess: () => {
+      setBranchCode('');
+      setBranchName('');
+      setErrMsg(null);
+    },
+    onError: (e) => setErrMsg(e instanceof Error ? e.message : 'Failed to create branch'),
   });
 
   const upsertPoolMut = useMutation({
@@ -85,6 +99,41 @@ export const AdminCatalogue: React.FC = () => {
             className="rounded-[6px] bg-ink px-4 py-2 text-sm font-semibold text-canvas hover:bg-ink-2 disabled:opacity-50"
           >
             Create College
+          </button>
+        </form>
+
+        <form
+          onSubmit={(e) => { e.preventDefault(); createBranchMut.mutate(); }}
+          className="space-y-3 rounded-[8px] border border-ink/15 bg-paper p-5"
+        >
+          <h2 className="text-base font-bold text-ink">Add Branch</h2>
+          <input
+            required
+            placeholder="College ObjectId"
+            value={branchCollege}
+            onChange={(e) => setBranchCollege(e.target.value)}
+            className="w-full rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm font-mono"
+          />
+          <input
+            required
+            placeholder="Branch code (e.g. CS)"
+            value={branchCode}
+            onChange={(e) => setBranchCode(e.target.value)}
+            className="w-full rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+          />
+          <input
+            required
+            placeholder="Branch name"
+            value={branchName}
+            onChange={(e) => setBranchName(e.target.value)}
+            className="w-full rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+          />
+          <button
+            type="submit"
+            disabled={createBranchMut.isPending}
+            className="rounded-[6px] bg-ink px-4 py-2 text-sm font-semibold text-canvas hover:bg-ink-2 disabled:opacity-50"
+          >
+            Create Branch
           </button>
         </form>
 
