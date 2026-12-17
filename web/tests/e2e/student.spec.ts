@@ -211,7 +211,7 @@ test('full student journey: login, preference conflict & lock, waiting vs publis
   await expect(page.getByText('VERIFIED', { exact: true })).toBeVisible();
 
   // 2. Preference builder: add choice, hit VERSION_CONFLICT, reload, save & lock
-  await page.getByRole('link', { name: 'Choice filling' }).click();
+  await page.getByRole('navigation', { name: 'Portal sections' }).getByRole('link', { name: 'Choice filling' }).click();
   await page.getByLabel('Select college and branch').selectOption('pool-1');
   await page.getByRole('button', { name: 'Add choice' }).click();
   await page.getByRole('button', { name: 'Save order' }).click();
