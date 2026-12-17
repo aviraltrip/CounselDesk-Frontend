@@ -44,7 +44,7 @@ export const StatusBadge: React.FC<{
     <span
       className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${TONE_CLASSES[tone]} ${className}`}
     >
-      {label ?? status.replaceAll('_', ' ')}
+      {label ?? status.replace(/_/g, ' ')}
     </span>
   );
 };
