@@ -20,6 +20,9 @@ export const catalogueApi = {
     return apiFetch(`/api/catalogue/colleges?${qs.toString()}`, paginatedSchema(collegeSchema));
   },
 
+  college: (collegeId: string) =>
+    apiFetch(`/api/catalogue/colleges/${encodeURIComponent(collegeId)}`, collegeSchema),
+
   branches: (collegeId: string, page = 1, limit = 50) =>
     apiFetch(
       `/api/catalogue/colleges/${encodeURIComponent(collegeId)}/branches?page=${page}&limit=${limit}`,
