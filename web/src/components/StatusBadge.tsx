@@ -3,19 +3,16 @@ import React from 'react';
 type Tone = 'neutral' | 'info' | 'ok' | 'warn' | 'bad';
 
 const STATUS_TONE: Record<string, Tone> = {
-  // E1 round lifecycle
   DRAFT: 'neutral',
   OPEN: 'info',
   LOCKED: 'warn',
   PROCESSING: 'info',
   COMPLETED: 'ok',
   PUBLISHED: 'ok',
-  // E2 states
   NOT_STARTED: 'neutral',
   RUNNING: 'info',
   FAILED: 'bad',
   CANCELLED: 'warn',
-  // Verification & outcomes
   PENDING: 'warn',
   VERIFIED: 'ok',
   REJECTED: 'bad',
