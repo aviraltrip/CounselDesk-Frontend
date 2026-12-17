@@ -129,7 +129,14 @@ export const CollegesPage: React.FC = () => {
         emptyTitle="No colleges found"
         columns={[
           { header: 'Code', cell: ({ row }) => <span className="font-mono text-xs">{row.original.code ?? '—'}</span> },
-          { header: 'Institution', accessorKey: 'name' },
+          {
+            header: 'Institution',
+            cell: ({ row }) => (
+              <Link to={`/colleges/${row.original._id}`} className="link font-semibold">
+                {row.original.name}
+              </Link>
+            ),
+          },
           { header: 'Type', cell: ({ row }) => row.original.type ?? '—' },
           { header: 'Location', cell: ({ row }) => row.original.location ?? '—' },
         ]}

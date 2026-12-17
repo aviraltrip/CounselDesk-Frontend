@@ -14,6 +14,7 @@ import { AdminResults } from './features/admin/AdminResults';
 import { AdminRounds } from './features/admin/AdminRounds';
 import { AdminStudents } from './features/admin/AdminStudents';
 import { LoginPage } from './features/auth/LoginPage';
+import { CollegeDetailPage } from './features/catalogue/CollegeDetailPage';
 import {
   CollegesPage,
   ForbiddenPage,
@@ -44,6 +45,7 @@ const RouterShell: React.FC = () => {
         <Route path="/" element={<HomePage />} />
         <Route path="/schedule" element={<SchedulePage />} />
         <Route path="/colleges" element={<CollegesPage />} />
+        <Route path="/colleges/:collegeId" element={<CollegeDetailPage />} />
         <Route path="/seat-matrix" element={<SeatMatrixPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/gallery" element={<ComponentGallery />} />
