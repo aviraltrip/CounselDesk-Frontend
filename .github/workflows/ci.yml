@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm --prefix gateway ci && npm --prefix web ci
+      - name: No MSW or fixture imports in src/
+        run: '! grep -rnE "msw|fixtures" web/src/'
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit & Contract Tests
+        run: npm run test
+      - name: Production Build
+        run: npm run build
