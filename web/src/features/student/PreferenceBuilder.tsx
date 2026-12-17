@@ -114,6 +114,53 @@ const PoolSelectorBar: React.FC<{
   </div>
 );
 
+const SortableChoiceList: React.FC<{
+  choices: PreferenceChoice[];
+  canEdit: boolean;
+  onReorder: (choices: PreferenceChoice[]) => void;
+  onRemove: (index: number) => void;
+}> = ({ choices, canEdit, onReorder, onRemove }) => {
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIdx = choices.findIndex((i) => choiceKey(i) === active.id);
+    const newIdx = choices.findIndex((i) => choiceKey(i) === over.id);
+    onReorder(arrayMove(choices, oldIdx, newIdx));
+  };
+
+  if (choices.length === 0) {
+    return (
+      <EmptyState
+        title="No preferences added"
+        description="Select colleges and branches above and drag to order them by priority."
+      />
+    );
+  }
+
+  return (
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <SortableContext items={choices.map(choiceKey)} strategy={verticalListSortingStrategy}>
+        <ul className="space-y-2">
+          {choices.map((c, i) => (
+            <SortableRow
+              key={choiceKey(c)}
+              choice={c}
+              index={i}
+              disabled={!canEdit}
+              onRemove={() => onRemove(i)}
+            />
+          ))}
+        </ul>
+      </SortableContext>
+    </DndContext>
+  );
+};
+
 export const PreferenceBuilder: React.FC = () => {
   const { account } = useAuth();
   const qc = useQueryClient();
@@ -156,11 +203,6 @@ export const PreferenceBuilder: React.FC = () => {
     if (prefsQ.data) setChoices(prefsQ.data.choices);
   }, [prefsQ.data]);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
-
   const isVerified = account?.verificationStatus === 'VERIFIED';
   const now = Date.now();
   const inWindow =
@@ -201,16 +243,6 @@ export const PreferenceBuilder: React.FC = () => {
       setBannerError(e instanceof Error ? e.message : 'Failed to lock preferences');
     },
   });
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-    setChoices((items) => {
-      const oldIdx = items.findIndex((i) => choiceKey(i) === active.id);
-      const newIdx = items.findIndex((i) => choiceKey(i) === over.id);
-      return arrayMove(items, oldIdx, newIdx);
-    });
-  };
 
   const addChoice = () => {
     const pool = poolsQ.data?.items.find((p) => p._id === selectedPool);
@@ -255,28 +287,12 @@ export const PreferenceBuilder: React.FC = () => {
         onAdd={addChoice}
       />
 
-      {choices.length === 0 ? (
-        <EmptyState
-          title="No preferences added"
-          description="Select colleges and branches above and drag to order them by priority."
-        />
-      ) : (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={choices.map(choiceKey)} strategy={verticalListSortingStrategy}>
-            <ul className="space-y-2">
-              {choices.map((c, i) => (
-                <SortableRow
-                  key={choiceKey(c)}
-                  choice={c}
-                  index={i}
-                  disabled={!canEdit}
-                  onRemove={() => setChoices((prev) => prev.filter((_, idx) => idx !== i))}
-                />
-              ))}
-            </ul>
-          </SortableContext>
-        </DndContext>
-      )}
+      <SortableChoiceList
+        choices={choices}
+        canEdit={canEdit}
+        onReorder={setChoices}
+        onRemove={(idx) => setChoices((prev) => prev.filter((_, i) => i !== idx))}
+      />
 
       <div className="flex flex-wrap gap-3">
         <button
