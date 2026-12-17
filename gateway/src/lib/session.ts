@@ -68,10 +68,6 @@ export function clearAllSessions(): void {
   inflightRefreshes.clear();
 }
 
-/**
- * Serializes refresh calls per session so rotated E1 refresh tokens are never
- * reused concurrently (which would trigger E1 session revocation).
- */
 export async function refreshSessionSingleFlight(
   sid: string,
   requestId: string,

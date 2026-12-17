@@ -68,11 +68,6 @@ interface E1PendingStudentDoc {
   preferences?: Array<{ poolId?: string; college?: string; branch?: string }>;
 }
 
-/**
- * Builds the E3 planner snapshot from authoritative E1 data without inferring
- * missing fields. Uses INTERNAL_API_TOKEN for pending-students and public/admin
- * E1 endpoints for seat pools.
- */
 export async function buildRoundSnapshot(opts: {
   roundId: string;
   roundNumber: number;
