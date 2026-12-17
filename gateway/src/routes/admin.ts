@@ -37,7 +37,6 @@ export function createAdminRouter(): Router {
   const router = Router();
   router.use(requireAuth, requireRoles('SUPER_ADMIN', 'COUNSELLING_ADMIN'), requireCsrf);
 
-  // Aggregated 3-engine health
   router.get('/health/engines', async (req, res) => {
     const rid = req.requestId ?? 'health-engines';
     const [e1, e2, e3] = await Promise.allSettled([
@@ -60,7 +59,6 @@ export function createAdminRouter(): Router {
     );
   });
 
-  // E1 Admin proxy helpers
   const proxyE1 = async (
     method: 'GET' | 'POST' | 'PUT' | 'PATCH',
     path: string,
@@ -204,7 +202,6 @@ export function createAdminRouter(): Router {
     } catch (e) { next(e); }
   });
 
-  // E2 Orchestration
   router.get('/e2/rounds', async (req, res, next) => {
     try {
       const rid = req.requestId ?? 'e2-rounds';
@@ -297,7 +294,6 @@ export function createAdminRouter(): Router {
     } catch (e) { next(e); }
   });
 
-  // E3 Read-only planner diagnostics with ROUND_NOT_LOADED auto-recovery
   async function withE3Recovery<T>(
     n: number,
     roundId: string | undefined,

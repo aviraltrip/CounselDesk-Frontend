@@ -132,7 +132,6 @@ export function createAuthRouter(): Router {
           upstream: 'e1',
         });
       } catch {
-        // Always revoke local cookie session even if upstream already expired
       }
       deleteSession(req.session!.sid);
       clearSessionCookies(res);
