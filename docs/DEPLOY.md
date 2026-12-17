@@ -1,8 +1,8 @@
 # CounselDesk E4 Deployment Guide (Phase 7)
 
-## 1. E2 Engine (`OS-Engine-Mini-Project` → Render / Railway)
-- **Runtime**: Go (`go build -o e2 ./cmd/e2 && ./e2`)
-- **Required Env Vars**:
+## 1. E2 Engine (`https://os-engine-mini-project.onrender.com`)
+- Already deployed on Render (`GET /health` → `{"success":true,"data":{"engine":"e2","status":"ok"}}`).
+- Ensure Render env vars are set to:
   - `E2_MODE=live`
   - `E1_BASE_URL=https://counseldesk-backend.onrender.com`
   - `E3_BASE_URL=https://dsa-engine.onrender.com`
