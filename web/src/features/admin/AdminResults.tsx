@@ -1,17 +1,36 @@
-import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import React, { useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { adminApi } from '../../api/admin';
+import { catalogueApi } from '../../api/student';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { DataTable } from '../../components/DataTable';
 import { ErrorState } from '../../components/ErrorState';
 import { StatusBadge } from '../../components/StatusBadge';
 import { formatOutcome, formatReason } from '../../lib/format';
 
+const DEFAULT_YEAR = new Date().getFullYear();
+
 export const AdminResults: React.FC = () => {
   const { n } = useParams();
   const roundNum = Number(n ?? 1);
+  const qc = useQueryClient();
   const [page, setPage] = useState(1);
+  const [outcomeFilter, setOutcomeFilter] = useState('ALL');
   const [selectedStudent, setSelectedStudent] = useState<string | null>(null);
+  const [publishOpen, setPublishOpen] = useState(false);
+  const [publishErr, setPublishErr] = useState<string | null>(null);
+
+  const roundsQ = useQuery({
+    queryKey: ['catalogue', 'rounds', DEFAULT_YEAR],
+    queryFn: () => catalogueApi.rounds(DEFAULT_YEAR),
+  });
+  const e1Round = roundsQ.data?.items.find((r) => r.roundNumber === roundNum);
+
+  const e2StatusQ = useQuery({
+    queryKey: ['admin', 'e2', 'round', roundNum],
+    queryFn: () => adminApi.e2RoundStatus(roundNum),
+  });
 
   const resultsQ = useQuery({
     queryKey: ['admin', 'e2', 'results', roundNum, page],
@@ -24,14 +43,68 @@ export const AdminResults: React.FC = () => {
     queryFn: () => adminApi.e3Proposal(roundNum, selectedStudent!),
   });
 
+  const publishMut = useMutation({
+    mutationFn: () => adminApi.transitionRound(e1Round!._id, 'PUBLISHED'),
+    onSuccess: () => {
+      setPublishOpen(false);
+      setPublishErr(null);
+      qc.invalidateQueries({ queryKey: ['catalogue', 'rounds'] });
+    },
+    onError: (e) => {
+      setPublishOpen(false);
+      setPublishErr(e instanceof Error ? e.message : 'Failed to publish round');
+    },
+  });
+
+  const filteredItems = useMemo(() => {
+    const items = resultsQ.data?.items ?? [];
+    if (outcomeFilter === 'ALL') return items;
+    return items.filter((i) => i.outcome === outcomeFilter);
+  }, [resultsQ.data?.items, outcomeFilter]);
+
+  const canPublish =
+    e1Round?.status === 'COMPLETED' && (e2StatusQ.data?.failed ?? 0) === 0;
+
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-ink">Round {roundNum} Results &amp; E3 Explainability</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-bold text-ink">Round {roundNum} Results &amp; E3 Explainability</h1>
+          {e1Round && <StatusBadge status={e1Round.status} />}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <select
+            aria-label="Filter by outcome"
+            value={outcomeFilter}
+            onChange={(e) => setOutcomeFilter(e.target.value)}
+            className="rounded-[6px] border border-ink/25 bg-paper px-3 py-2 text-sm"
+          >
+            <option value="ALL">All outcomes</option>
+            <option value="ALLOTTED">Allotted</option>
+            <option value="UPGRADED">Upgraded</option>
+            <option value="RETAINED">Retained</option>
+            <option value="UNALLOCATED">Unallocated</option>
+            <option value="SKIPPED">Skipped</option>
+          </select>
+
+          <button
+            type="button"
+            disabled={!canPublish || publishMut.isPending}
+            onClick={() => setPublishOpen(true)}
+            className="rounded-[6px] bg-ink px-4 py-2 text-sm font-semibold text-canvas hover:bg-ink-2 disabled:opacity-40"
+          >
+            Publish Round
+          </button>
+        </div>
+      </div>
+
+      {publishErr && <ErrorState message={publishErr} />}
       {resultsQ.isError && <ErrorState message={resultsQ.error.message} onRetry={() => resultsQ.refetch()} />}
 
       <DataTable
         isLoading={resultsQ.isLoading}
-        data={resultsQ.data?.items ?? []}
+        data={filteredItems}
         page={page}
         hasMore={resultsQ.data?.hasMore}
         onPageChange={setPage}
@@ -94,6 +167,16 @@ export const AdminResults: React.FC = () => {
           )}
         </div>
       )}
+
+      <ConfirmDialog
+        open={publishOpen}
+        busy={publishMut.isPending}
+        title={`Publish Round ${roundNum} results?`}
+        description="Once published, students can view their round outcomes and submit seat decisions."
+        confirmLabel="Publish now"
+        onConfirm={() => publishMut.mutate()}
+        onCancel={() => setPublishOpen(false)}
+      />
     </div>
   );
 };
