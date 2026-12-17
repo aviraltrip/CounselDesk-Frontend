@@ -23,6 +23,12 @@ export const AdminRounds: React.FC = () => {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [errMsg, setErrMsg] = useState<string | null>(null);
+  const [roundNumber, setRoundNumber] = useState(1);
+  const [roundName, setRoundName] = useState('');
+  const [ruleSetId, setRuleSetId] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [preferenceDeadline, setPreferenceDeadline] = useState('');
+  const [endDate, setEndDate] = useState('');
 
   const roundsQ = useQuery({
     queryKey: ['catalogue', 'rounds', DEFAULT_YEAR],
@@ -31,6 +37,25 @@ export const AdminRounds: React.FC = () => {
   const healthQ = useQuery({
     queryKey: ['admin', 'health'],
     queryFn: () => adminApi.engineHealth(),
+  });
+
+  const createRoundMut = useMutation({
+    mutationFn: () =>
+      adminApi.createRound({
+        academicYear: DEFAULT_YEAR,
+        roundNumber,
+        name: roundName,
+        ruleSet: ruleSetId,
+        startDate: new Date(startDate).toISOString(),
+        preferenceDeadline: new Date(preferenceDeadline).toISOString(),
+        endDate: new Date(endDate).toISOString(),
+      }),
+    onSuccess: () => {
+      setRoundName('');
+      setErrMsg(null);
+      qc.invalidateQueries({ queryKey: ['catalogue', 'rounds'] });
+    },
+    onError: (e) => setErrMsg(e instanceof Error ? e.message : 'Failed to create round'),
   });
 
   const transitionMut = useMutation({
@@ -58,6 +83,70 @@ export const AdminRounds: React.FC = () => {
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-ink">Rounds &amp; Run Allocation Wizard</h1>
       {errMsg && <ErrorState message={errMsg} />}
+
+      <form
+        onSubmit={(e) => { e.preventDefault(); createRoundMut.mutate(); }}
+        className="grid gap-3 rounded-[8px] border border-ink/15 bg-paper p-5 sm:grid-cols-3"
+      >
+        <h2 className="text-base font-bold text-ink sm:col-span-3">Create Round ({DEFAULT_YEAR})</h2>
+        <select
+          aria-label="Round number"
+          value={roundNumber}
+          onChange={(e) => setRoundNumber(Number(e.target.value))}
+          className="rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+        >
+          <option value={1}>Round 1</option>
+          <option value={2}>Round 2</option>
+          <option value={3}>Round 3</option>
+        </select>
+        <input
+          required
+          placeholder="Round name"
+          value={roundName}
+          onChange={(e) => setRoundName(e.target.value)}
+          className="rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+        />
+        <input
+          required
+          placeholder="RuleSet ObjectId"
+          value={ruleSetId}
+          onChange={(e) => setRuleSetId(e.target.value)}
+          className="rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm font-mono"
+        />
+        <input
+          required
+          type="datetime-local"
+          aria-label="Start date"
+          value={startDate}
+          onChange={(e) => setStartDate(e.target.value)}
+          className="rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+        />
+        <input
+          required
+          type="datetime-local"
+          aria-label="Preference deadline"
+          value={preferenceDeadline}
+          onChange={(e) => setPreferenceDeadline(e.target.value)}
+          className="rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+        />
+        <input
+          required
+          type="datetime-local"
+          aria-label="End date"
+          value={endDate}
+          onChange={(e) => setEndDate(e.target.value)}
+          className="rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+        />
+        <div className="sm:col-span-3">
+          <button
+            type="submit"
+            disabled={createRoundMut.isPending}
+            className="rounded-[6px] bg-ink px-4 py-2 text-sm font-semibold text-canvas hover:bg-ink-2 disabled:opacity-50"
+          >
+            {createRoundMut.isPending ? 'Creating…' : 'Create Round'}
+          </button>
+        </div>
+      </form>
       {roundsQ.isLoading && <CardSkeleton lines={4} />}
       {roundsQ.isError && <ErrorState message={roundsQ.error.message} onRetry={() => roundsQ.refetch()} />}
 
