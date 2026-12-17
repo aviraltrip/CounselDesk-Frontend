@@ -1,0 +1,17 @@
+{
+  "name": "counseldesk-e4",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "gateway",
+    "web"
+  ],
+  "scripts": {
+    "dev:gateway": "npm --workspace=gateway run dev",
+    "dev:web": "npm --workspace=web run dev",
+    "build": "npm --workspace=gateway run build && npm --workspace=web run build",
+    "test": "npm --workspace=gateway run test && npm --workspace=web run test",
+    "lint": "npm --workspace=gateway run lint && npm --workspace=web run lint",
+    "typecheck": "npm --workspace=gateway run typecheck && npm --workspace=web run typecheck"
+  }
+}
