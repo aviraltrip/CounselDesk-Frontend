@@ -77,6 +77,7 @@ export const CollegeDetailPage: React.FC = () => {
           isLoading={poolsQ.isLoading}
           data={poolsQ.data?.items ?? []}
           emptyTitle="No seat pools published for this institution"
+          emptyDescription="Official institution metadata may exist without imported seat pools for this year. View Seat Matrix for active pools."
           columns={[
             {
               header: 'Branch',

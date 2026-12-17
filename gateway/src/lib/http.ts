@@ -11,7 +11,7 @@ export interface FetchOptions {
 
 export async function fetchUpstream<T>(url: string, opts: FetchOptions): Promise<T> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), opts.timeoutMs ?? 15_000);
+  const timeout = setTimeout(() => controller.abort(), opts.timeoutMs ?? 35_000);
 
   try {
     const res = await fetch(url, {

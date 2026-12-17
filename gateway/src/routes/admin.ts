@@ -40,8 +40,8 @@ export function createAdminRouter(): Router {
   router.get('/health/engines', async (req, res) => {
     const rid = req.requestId ?? 'health-engines';
     const [e1, e2, e3] = await Promise.allSettled([
-      fetchUpstream(`${config.E1_BASE_URL}/health/ready`, { timeoutMs: 5000, requestId: rid, upstream: 'e1' }),
-      fetchUpstream(`${config.E2_BASE_URL}/health`, { timeoutMs: 5000, requestId: rid, upstream: 'e2' }),
+      fetchUpstream(`${config.E1_BASE_URL}/health/ready`, { timeoutMs: 45000, requestId: rid, upstream: 'e1' }),
+      fetchUpstream(`${config.E2_BASE_URL}/health`, { timeoutMs: 45000, requestId: rid, upstream: 'e2' }),
       fetchUpstream(`${config.E3_BASE_URL}/health`, { timeoutMs: 45000, requestId: rid, upstream: 'e3' }),
     ]);
 

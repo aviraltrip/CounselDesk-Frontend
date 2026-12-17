@@ -42,7 +42,7 @@ export const AdminDashboard: React.FC = () => {
 
       <section className="rounded-[8px] border border-ink/15 bg-paper p-5">
         <h2 className="text-sm font-bold uppercase tracking-wide text-ink-3">Engine Health</h2>
-        {healthQ.isLoading && <p className="mt-2 text-xs text-ink-3">Checking E1, E2, and E3 (E3 may be waking from cold start)…</p>}
+        {healthQ.isLoading && <p className="mt-2 text-xs text-ink-3">Checking E1, E2, and E3 (Render services may take up to 45s to wake from cold start)…</p>}
         {healthQ.isError && <ErrorState message={healthQ.error.message} onRetry={() => healthQ.refetch()} />}
         {healthQ.data && (
           <div className="mt-3 grid gap-4 sm:grid-cols-3">
