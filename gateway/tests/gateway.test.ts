@@ -89,7 +89,6 @@ describe('E4 Gateway', () => {
 
   it('prepares E3 snapshot and starts E2 round for COUNSELLING_ADMIN', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch');
-    // 1. Admin login
     fetchMock.mockResolvedValueOnce(
       new Response(
         JSON.stringify({
@@ -110,7 +109,6 @@ describe('E4 Gateway', () => {
     const cookies = loginRes.headers['set-cookie'];
     const csrfToken = loginRes.body.data.csrfToken as string;
 
-    // 2. E1 seat pools
     fetchMock.mockResolvedValueOnce(
       new Response(
         JSON.stringify({
@@ -122,7 +120,6 @@ describe('E4 Gateway', () => {
         { status: 200, headers: { 'Content-Type': 'application/json' } },
       ),
     );
-    // 3. E1 internal pending-students
     fetchMock.mockResolvedValueOnce(
       new Response(
         JSON.stringify({
@@ -132,14 +129,12 @@ describe('E4 Gateway', () => {
         { status: 200, headers: { 'Content-Type': 'application/json' } },
       ),
     );
-    // 4. E3 PUT context
     fetchMock.mockResolvedValueOnce(
       new Response(JSON.stringify({ success: true, data: { loaded: true }, error: null }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       }),
     );
-    // 5. E2 POST start
     fetchMock.mockResolvedValueOnce(
       new Response(JSON.stringify({ success: true, data: { round: 1, state: 'RUNNING' }, error: null }), {
         status: 202,
