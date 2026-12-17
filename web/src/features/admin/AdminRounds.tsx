@@ -72,6 +72,7 @@ export const AdminRounds: React.FC = () => {
       adminApi.prepareAndStartRound(n, { roundId, academicYear: DEFAULT_YEAR }),
     onSuccess: (_data, vars) => {
       setErrMsg(null);
+      qc.invalidateQueries({ queryKey: ['admin', 'e2'] });
       navigate(`/admin/monitor/${vars.n}`);
     },
     onError: (e) => setErrMsg(e instanceof Error ? e.message : 'Failed to start allocation'),
@@ -89,54 +90,74 @@ export const AdminRounds: React.FC = () => {
         className="grid gap-3 rounded-[8px] border border-ink/15 bg-paper p-5 sm:grid-cols-3"
       >
         <h2 className="text-base font-bold text-ink sm:col-span-3">Create Round ({DEFAULT_YEAR})</h2>
-        <select
-          aria-label="Round number"
-          value={roundNumber}
-          onChange={(e) => setRoundNumber(Number(e.target.value))}
-          className="rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
-        >
-          <option value={1}>Round 1</option>
-          <option value={2}>Round 2</option>
-          <option value={3}>Round 3</option>
-        </select>
-        <input
-          required
-          placeholder="Round name"
-          value={roundName}
-          onChange={(e) => setRoundName(e.target.value)}
-          className="rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
-        />
-        <input
-          required
-          placeholder="RuleSet ObjectId"
-          value={ruleSetId}
-          onChange={(e) => setRuleSetId(e.target.value)}
-          className="rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm font-mono"
-        />
-        <input
-          required
-          type="datetime-local"
-          aria-label="Start date"
-          value={startDate}
-          onChange={(e) => setStartDate(e.target.value)}
-          className="rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
-        />
-        <input
-          required
-          type="datetime-local"
-          aria-label="Preference deadline"
-          value={preferenceDeadline}
-          onChange={(e) => setPreferenceDeadline(e.target.value)}
-          className="rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
-        />
-        <input
-          required
-          type="datetime-local"
-          aria-label="End date"
-          value={endDate}
-          onChange={(e) => setEndDate(e.target.value)}
-          className="rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
-        />
+        <div>
+          <label htmlFor="rnd-num" className="block text-xs font-semibold text-ink-3">Round Number</label>
+          <select
+            id="rnd-num"
+            value={roundNumber}
+            onChange={(e) => setRoundNumber(Number(e.target.value))}
+            className="mt-1 w-full rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+          >
+            <option value={1}>Round 1</option>
+            <option value={2}>Round 2</option>
+            <option value={3}>Round 3</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="rnd-name" className="block text-xs font-semibold text-ink-3">Round Name</label>
+          <input
+            id="rnd-name"
+            required
+            placeholder="e.g. Round 1"
+            value={roundName}
+            onChange={(e) => setRoundName(e.target.value)}
+            className="mt-1 w-full rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label htmlFor="rnd-rs" className="block text-xs font-semibold text-ink-3">RuleSet ObjectId</label>
+          <input
+            id="rnd-rs"
+            required
+            placeholder="67a1..."
+            value={ruleSetId}
+            onChange={(e) => setRuleSetId(e.target.value)}
+            className="mt-1 w-full rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm font-mono"
+          />
+        </div>
+        <div>
+          <label htmlFor="rnd-start" className="block text-xs font-semibold text-ink-3">Start Date</label>
+          <input
+            id="rnd-start"
+            required
+            type="datetime-local"
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+            className="mt-1 w-full rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label htmlFor="rnd-dead" className="block text-xs font-semibold text-ink-3">Preference Deadline</label>
+          <input
+            id="rnd-dead"
+            required
+            type="datetime-local"
+            value={preferenceDeadline}
+            onChange={(e) => setPreferenceDeadline(e.target.value)}
+            className="mt-1 w-full rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label htmlFor="rnd-end" className="block text-xs font-semibold text-ink-3">End Date</label>
+          <input
+            id="rnd-end"
+            required
+            type="datetime-local"
+            value={endDate}
+            onChange={(e) => setEndDate(e.target.value)}
+            className="mt-1 w-full rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+          />
+        </div>
         <div className="sm:col-span-3">
           <button
             type="submit"
@@ -147,6 +168,7 @@ export const AdminRounds: React.FC = () => {
           </button>
         </div>
       </form>
+
       {roundsQ.isLoading && <CardSkeleton lines={4} />}
       {roundsQ.isError && <ErrorState message={roundsQ.error.message} onRetry={() => roundsQ.refetch()} />}
 
