@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+:root {
+  /* Canvas & Surfaces */
+  --color-canvas: #fbfbf8;
+  --color-paper: #ffffff;
+  --color-mist: #dbe3e9;
+  --color-mist-50: #eef2f5;
+  --color-pear: #e1e5ac;
+  --color-pear-50: #f2f4d9;
+
+  /* Brand & Accent */
+  --color-ink: #000000;
+  --color-ink-2: #3d4046;
+  --color-ink-3: #5e636b;
+  --color-mist-ink: #344350;
+  --color-pear-ink: #474c1c;
+  --color-cornflower: #6aa6da;
+  --color-cornflower-50: #e4eef8;
+  --color-cornflower-ink: #285f8f;
+
+  /* Semantic Status */
+  --color-ok: #2b7a4b;
+  --color-ok-50: #e2efe6;
+  --color-warn: #8f5c0a;
+  --color-warn-50: #f5ebd3;
+  --color-bad: #ad3622;
+  --color-bad-50: #f6e0da;
+
+  /* Borders */
+  --color-rule: #d9dbd3;
+  --color-rule-strong: #a6aaa1;
+
+  /* Typography */
+  --font-sans: "Public Sans Variable", "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+@theme {
+  --color-canvas: var(--color-canvas);
+  --color-paper: var(--color-paper);
+  --color-mist: var(--color-mist);
+  --color-mist-50: var(--color-mist-50);
+  --color-pear: var(--color-pear);
+  --color-pear-50: var(--color-pear-50);
+  --color-ink: var(--color-ink);
+  --color-ink-2: var(--color-ink-2);
+  --color-ink-3: var(--color-ink-3);
+  --color-mist-ink: var(--color-mist-ink);
+  --color-pear-ink: var(--color-pear-ink);
+  --color-cornflower: var(--color-cornflower);
+  --color-cornflower-50: var(--color-cornflower-50);
+  --color-cornflower-ink: var(--color-cornflower-ink);
+  --color-ok: var(--color-ok);
+  --color-ok-50: var(--color-ok-50);
+  --color-warn: var(--color-warn);
+  --color-warn-50: var(--color-warn-50);
+  --color-bad: var(--color-bad);
+  --color-bad-50: var(--color-bad-50);
+  --color-rule: var(--color-rule);
+  --color-rule-strong: var(--color-rule-strong);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+html,
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.shadow-slip {
+  box-shadow: 0 1px 0 #0000000a, 0 6px 18px -8px #1e283238;
+}
+
+.link {
+  color: var(--color-cornflower-ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-cornflower) 60%, transparent);
+  text-underline-offset: 3px;
+}
+.link:hover {
+  text-decoration-color: var(--color-cornflower);
+}
