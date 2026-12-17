@@ -1,7 +1,10 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
-import { clearAllSessions } from '../src/lib/session.js';
+import { clearAllSessions, createSession, getSession, reloadSessionsFromDisk } from '../src/lib/session.js';
 
 describe('E4 Gateway', () => {
   const app = createApp();
@@ -151,5 +154,23 @@ describe('E4 Gateway', () => {
     expect(startRes.status).toBe(202);
     expect(startRes.body.data.jobCount).toBe(1);
     expect(startRes.body.data.roundStatus.state).toBe('RUNNING');
+  });
+
+  it('persists and reloads sessions from disk', () => {
+    const tmpFile = path.join(os.tmpdir(), `cd-sessions-${Date.now()}.json`);
+    const created = createSession({
+      accessToken: 'acc-1',
+      refreshToken: 'ref-1',
+      tokenType: 'Bearer',
+      accessExpiresAt: new Date(Date.now() + 600_000).toISOString(),
+      refreshExpiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+      account: { id: 'adm-9', role: 'COUNSELLING_ADMIN', email: 'a@example.edu' },
+    });
+    fs.writeFileSync(tmpFile, JSON.stringify({ [created.sid]: created }), 'utf8');
+    clearAllSessions();
+    expect(getSession(created.sid)).toBeNull();
+    reloadSessionsFromDisk(tmpFile);
+    expect(getSession(created.sid)?.account.id).toBe('adm-9');
+    fs.unlinkSync(tmpFile);
   });
 });
