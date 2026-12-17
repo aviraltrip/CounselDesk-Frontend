@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { adminApi } from '../../api/admin';
 import { catalogueApi } from '../../api/student';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -65,6 +66,14 @@ export const AdminResults: React.FC = () => {
   const canPublish =
     e1Round?.status === 'COMPLETED' && (e2StatusQ.data?.failed ?? 0) === 0;
 
+  const chartData = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const item of resultsQ.data?.items ?? []) {
+      counts[item.outcome] = (counts[item.outcome] ?? 0) + 1;
+    }
+    return Object.entries(counts).map(([outcome, count]) => ({ outcome, count }));
+  }, [resultsQ.data?.items]);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -101,6 +110,24 @@ export const AdminResults: React.FC = () => {
 
       {publishErr && <ErrorState message={publishErr} />}
       {resultsQ.isError && <ErrorState message={resultsQ.error.message} onRetry={() => resultsQ.refetch()} />}
+
+      {chartData.length > 0 && (
+        <div className="rounded-[8px] border border-ink/15 bg-paper p-5">
+          <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-ink-3">
+            Outcome Breakdown (Current Page)
+          </h2>
+          <div className="h-44 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData}>
+                <XAxis dataKey="outcome" tick={{ fontSize: 12 }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+                <Tooltip />
+                <Bar dataKey="count" fill="#6aa6da" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
 
       <DataTable
         isLoading={resultsQ.isLoading}
