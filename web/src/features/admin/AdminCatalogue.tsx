@@ -239,16 +239,33 @@ export const AdminCatalogue: React.FC = () => {
         </form>
       </div>
 
-      <DataTable
-        isLoading={collegesQ.isLoading || poolsQ.isLoading}
-        data={poolsQ.data?.items ?? []}
-        emptyTitle="No seat pools configured"
-        columns={[
-          { header: 'Pool ID', cell: ({ row }) => <span className="font-mono text-xs">{row.original._id}</span> },
-          { header: 'Category', accessorKey: 'category' },
-          { header: 'Total Seats', accessorKey: 'totalSeats' },
-        ]}
-      />
+      <section className="space-y-3">
+        <h2 className="text-lg font-bold text-ink">Participating Colleges</h2>
+        <DataTable
+          isLoading={collegesQ.isLoading}
+          data={collegesQ.data?.items ?? []}
+          emptyTitle="No colleges configured"
+          columns={[
+            { header: 'ObjectId', cell: ({ row }) => <span className="font-mono text-xs">{row.original._id}</span> },
+            { header: 'Code', cell: ({ row }) => <span className="font-mono text-xs">{row.original.code ?? '—'}</span> },
+            { header: 'Name', accessorKey: 'name' },
+          ]}
+        />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-bold text-ink">Seat Pools</h2>
+        <DataTable
+          isLoading={collegesQ.isLoading || poolsQ.isLoading}
+          data={poolsQ.data?.items ?? []}
+          emptyTitle="No seat pools configured"
+          columns={[
+            { header: 'Pool ID', cell: ({ row }) => <span className="font-mono text-xs">{row.original._id}</span> },
+            { header: 'Category', accessorKey: 'category' },
+            { header: 'Total Seats', accessorKey: 'totalSeats' },
+          ]}
+        />
+      </section>
     </div>
   );
 };
