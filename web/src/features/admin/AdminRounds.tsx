@@ -153,7 +153,7 @@ export const AdminRounds: React.FC = () => {
       <div className="space-y-4">
         {(roundsQ.data?.items ?? []).map((r) => {
           const next = NEXT_STATUS[r.status];
-          const canStart = r.status === 'LOCKED' && allHealthy;
+          const canStart = r.status === 'PROCESSING' && allHealthy;
           return (
             <div key={r._id} className="rounded-[8px] border border-ink/15 bg-paper p-5">
               <div className="flex flex-wrap items-center justify-between gap-4">
@@ -180,7 +180,7 @@ export const AdminRounds: React.FC = () => {
                       Advance to {next}
                     </button>
                   )}
-                  {r.status === 'LOCKED' && (
+                  {r.status === 'PROCESSING' && (
                     <button
                       type="button"
                       disabled={!canStart || startMut.isPending}
