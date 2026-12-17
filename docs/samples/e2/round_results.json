@@ -1,0 +1,9 @@
+{
+  "success": true,
+  "data": [
+    { "studentId": "S00001", "outcome": "ALLOTTED", "poolId": "CS" },
+    { "studentId": "S00002", "outcome": "ALLOTTED", "poolId": "EE" },
+    { "studentId": "S00003", "outcome": "UNALLOCATED" }
+  ],
+  "error": null
+}

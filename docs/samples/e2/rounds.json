@@ -1,0 +1,9 @@
+{
+  "success": true,
+  "data": [
+    { "round": 1, "state": "NOT_STARTED", "total": 0, "processed": 0, "allotted": 0, "unallocated": 0, "failed": 0, "queueDepth": 0 },
+    { "round": 2, "state": "NOT_STARTED", "total": 0, "processed": 0, "allotted": 0, "unallocated": 0, "failed": 0, "queueDepth": 0 },
+    { "round": 3, "state": "NOT_STARTED", "total": 0, "processed": 0, "allotted": 0, "unallocated": 0, "failed": 0, "queueDepth": 0 }
+  ],
+  "error": null
+}

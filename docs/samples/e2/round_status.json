@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "data": {
+    "round": 1,
+    "state": "RUNNING",
+    "total": 500,
+    "processed": 142,
+    "allotted": 130,
+    "unallocated": 12,
+    "failed": 0,
+    "queueDepth": 18
+  },
+  "error": null
+}
