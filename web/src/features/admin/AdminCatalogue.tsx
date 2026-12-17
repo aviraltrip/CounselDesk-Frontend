@@ -1,0 +1,149 @@
+import React, { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { adminApi } from '../../api/admin';
+import { catalogueApi } from '../../api/student';
+import { DataTable } from '../../components/DataTable';
+import { ErrorState } from '../../components/ErrorState';
+
+const DEFAULT_YEAR = new Date().getFullYear();
+
+export const AdminCatalogue: React.FC = () => {
+  const qc = useQueryClient();
+  const [collegeName, setCollegeName] = useState('');
+  const [collegeCode, setCollegeCode] = useState('');
+  const [poolCollege, setPoolCollege] = useState('');
+  const [poolBranch, setPoolBranch] = useState('');
+  const [poolCategory, setPoolCategory] = useState('GEN');
+  const [poolSeats, setPoolSeats] = useState(30);
+  const [errMsg, setErrMsg] = useState<string | null>(null);
+
+  const collegesQ = useQuery({
+    queryKey: ['catalogue', 'colleges', 1],
+    queryFn: () => catalogueApi.colleges({ academicYear: DEFAULT_YEAR }),
+  });
+
+  const poolsQ = useQuery({
+    queryKey: ['catalogue', 'seat-pools', DEFAULT_YEAR, 1],
+    queryFn: () => catalogueApi.seatPools({ academicYear: DEFAULT_YEAR }),
+  });
+
+  const createCollegeMut = useMutation({
+    mutationFn: () => adminApi.createCollege({ name: collegeName, code: collegeCode }),
+    onSuccess: () => {
+      setCollegeName('');
+      setCollegeCode('');
+      setErrMsg(null);
+      qc.invalidateQueries({ queryKey: ['catalogue', 'colleges'] });
+    },
+    onError: (e) => setErrMsg(e instanceof Error ? e.message : 'Failed to create college'),
+  });
+
+  const upsertPoolMut = useMutation({
+    mutationFn: () =>
+      adminApi.upsertSeatPool({
+        academicYear: DEFAULT_YEAR,
+        college: poolCollege,
+        branch: poolBranch,
+        category: poolCategory,
+        totalSeats: poolSeats,
+      }),
+    onSuccess: () => {
+      setErrMsg(null);
+      qc.invalidateQueries({ queryKey: ['catalogue', 'seat-pools'] });
+    },
+    onError: (e) => setErrMsg(e instanceof Error ? e.message : 'Failed to update seat pool'),
+  });
+
+  return (
+    <div className="space-y-8">
+      <h1 className="text-2xl font-bold text-ink">Catalogue &amp; Seat Pools</h1>
+      {errMsg && <ErrorState message={errMsg} />}
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <form
+          onSubmit={(e) => { e.preventDefault(); createCollegeMut.mutate(); }}
+          className="space-y-3 rounded-[8px] border border-ink/15 bg-paper p-5"
+        >
+          <h2 className="text-base font-bold text-ink">Add College</h2>
+          <input
+            required
+            placeholder="College code (e.g. NITK)"
+            value={collegeCode}
+            onChange={(e) => setCollegeCode(e.target.value)}
+            className="w-full rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+          />
+          <input
+            required
+            placeholder="College name"
+            value={collegeName}
+            onChange={(e) => setCollegeName(e.target.value)}
+            className="w-full rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+          />
+          <button
+            type="submit"
+            disabled={createCollegeMut.isPending}
+            className="rounded-[6px] bg-ink px-4 py-2 text-sm font-semibold text-canvas hover:bg-ink-2 disabled:opacity-50"
+          >
+            Create College
+          </button>
+        </form>
+
+        <form
+          onSubmit={(e) => { e.preventDefault(); upsertPoolMut.mutate(); }}
+          className="space-y-3 rounded-[8px] border border-ink/15 bg-paper p-5"
+        >
+          <h2 className="text-base font-bold text-ink">Upsert Seat Pool ({DEFAULT_YEAR})</h2>
+          <input
+            required
+            placeholder="College ObjectId"
+            value={poolCollege}
+            onChange={(e) => setPoolCollege(e.target.value)}
+            className="w-full rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+          />
+          <input
+            required
+            placeholder="Branch ObjectId"
+            value={poolBranch}
+            onChange={(e) => setPoolBranch(e.target.value)}
+            className="w-full rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+          />
+          <div className="flex gap-3">
+            <input
+              required
+              placeholder="Category"
+              value={poolCategory}
+              onChange={(e) => setPoolCategory(e.target.value)}
+              className="flex-1 rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm"
+            />
+            <input
+              required
+              type="number"
+              min={0}
+              value={poolSeats}
+              onChange={(e) => setPoolSeats(Number(e.target.value))}
+              className="w-28 rounded-[6px] border border-ink/25 bg-canvas px-3 py-2 text-sm tabular-nums"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={upsertPoolMut.isPending}
+            className="rounded-[6px] bg-ink px-4 py-2 text-sm font-semibold text-canvas hover:bg-ink-2 disabled:opacity-50"
+          >
+            Save Seat Pool
+          </button>
+        </form>
+      </div>
+
+      <DataTable
+        isLoading={collegesQ.isLoading || poolsQ.isLoading}
+        data={poolsQ.data?.items ?? []}
+        emptyTitle="No seat pools configured"
+        columns={[
+          { header: 'Pool ID', cell: ({ row }) => <span className="font-mono text-xs">{row.original._id}</span> },
+          { header: 'Category', accessorKey: 'category' },
+          { header: 'Total Seats', accessorKey: 'totalSeats' },
+        ]}
+      />
+    </div>
+  );
+};
